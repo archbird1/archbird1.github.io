@@ -103,19 +103,6 @@
   --accent-strong: #F4EFE7;
 }
 
-.theme-trench {
-  --p-bg: #0B1020;
-  --p-text: #E6F0FF;
-  --p-dim: #93A0BF;
-  --p-accent: #3DF5A5;
-  --p-line: #2A3454;
-  --p-font: "Lexend", system-ui, sans-serif;
-  --p-weight: 600;
-  --p-radius: 18px;
-  --accent: #3DF5A5;
-  --accent-strong: #E6F0FF;
-}
-
 *,
 *::before,
 *::after {
@@ -511,23 +498,135 @@ a:hover {
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  align-items: start;
   gap: 1rem;
   margin-top: 2rem;
   padding: 0;
   list-style: none;
 }
 
+/* Each card glows in its own app's color when you point at it, and opens
+   up to show a few more details. Clicking goes to the app's page. */
 .card {
+  --glow: var(--accent);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  transition: border-color 0.2s, transform 0.2s;
+  transition: border-color 0.25s, transform 0.25s, box-shadow 0.35s;
+}
+
+.card-clk-01 {
+  --glow: #3FF2FF;
+}
+
+.card-hitherto {
+  --glow: #E2C99E;
 }
 
 .card:hover,
 .card:focus-within {
-  border-color: var(--accent);
-  transform: translateY(-3px);
+  border-color: var(--glow);
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 30%, transparent),
+    0 0 32px -6px color-mix(in srgb, var(--glow) 50%, transparent),
+    0 20px 44px -20px rgba(0, 0, 0, 0.7);
+}
+
+.card:hover img,
+.card:focus-within img {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--glow) 55%, transparent));
+}
+
+.card .kind {
+  transition: color 0.25s;
+}
+
+.card:hover .kind,
+.card:focus-within .kind {
+  color: var(--glow);
+}
+
+/* The extra details, folded away until hover or keyboard focus. */
+.card .more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.35s ease, opacity 0.3s ease, margin-top 0.35s ease;
+}
+
+.card .more > ul {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card:hover .more,
+.card:focus-within .more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 1.1rem;
+}
+
+.card .more li {
+  position: relative;
+  padding: 0.4rem 0 0.4rem 1.1rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.card .more li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.85rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 6px var(--glow);
+}
+
+.card-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.card .go {
+  color: var(--glow);
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.card:hover .go,
+.card:focus-within .go {
+  opacity: 1;
+  transform: none;
+}
+
+/* Phones and tablets can't hover, so the details are simply shown. */
+@media (hover: none) {
+  .card .more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 1.1rem;
+  }
+
+  .card .go {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .card a {
@@ -564,11 +663,6 @@ a:hover {
   margin-top: 0.8rem;
   color: var(--muted);
   font-size: 0.95rem;
-}
-
-.card .status {
-  margin-top: auto;
-  padding-top: 1.5rem;
 }
 
 .work-more {
@@ -939,7 +1033,10 @@ a:hover {
     scroll-behavior: auto;
   }
 
-  .card {
+  .card,
+  .card .kind,
+  .card .more,
+  .card .go {
     transition: none;
   }
 
